@@ -27,8 +27,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleDisplayName</key>           <string>ClairObscur</string>
     <key>CFBundleExecutable</key>            <string>ClairObscur</string>
     <key>CFBundleIdentifier</key>            <string>com.clairobscur.app</string>
-    <key>CFBundleVersion</key>               <string>1.0</string>
-    <key>CFBundleShortVersionString</key>    <string>1.0</string>
+    <key>CFBundleVersion</key>               <string>1.0.1</string>
+    <key>CFBundleShortVersionString</key>    <string>1.0.1</string>
     <key>CFBundlePackageType</key>           <string>APPL</string>
     <key>CFBundleIconFile</key>              <string>AppIcon</string>
     <key>LSMinimumSystemVersion</key>        <string>14.0</string>
@@ -41,6 +41,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 echo "▸ Signature…"
-codesign --force --sign - "$APP" 2>/dev/null
+# Local certificate when there is one: an ad-hoc signature changes with every
+# build, and macOS then asks for the Automation permission all over again.
+IDENTITY="-"
+security find-identity -p codesigning 2>/dev/null | grep -q "TmzVQS Local Signing" && IDENTITY="TmzVQS Local Signing"
+codesign --force --sign "$IDENTITY" "$APP" 2>/dev/null
 
 echo "✓ $APP prêt"

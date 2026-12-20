@@ -59,6 +59,19 @@ enum Agent {
                   + "sombre à \(Schedule.format(schedule.darkAt))")
     }
 
+    /// macOS ties a loaded agent to the exact build it knew: after an update its
+    /// next run is refused (« Launch Constraint Violation ») and a switch is
+    /// missed. Reloaded once per build, when the app is opened.
+    static func reloadAfterUpdate() {
+        let key = "agentBuild"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        guard isInstalled, pointsToThisCopy, UserDefaults.standard.string(forKey: key) != build else { return }
+        launchctl("bootout", "\(domain)/\(label)")
+        if launchctl("bootstrap", domain, plistURL.path).0 == 0 {
+            UserDefaults.standard.set(build, forKey: key)
+        }
+    }
+
     static func uninstall() throws {
         launchctl("bootout", "\(domain)/\(label)")
         if isInstalled {
